@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Altos del Prado | Selva Terra SAC — Puerto Maldonado</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Montserrat -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Configuración sobria y editorial de Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Montserrat', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: '#121513',
+                        charcoal: '#1E2320',
+                        stoneBg: '#F6F6F4',
+                        champagne: {
+                            DEFAULT: '#B59449',
+                            light: '#D4BA7A',
+                            dark: '#8F7334',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+            color: #1E2320;
+            background-color: #FFFFFF;
+        }
+
+        /* Estilos finos tipo plano arquitectónico para el mapa de lotes */
+        .lot-polygon {
+            transition: fill 0.2s ease, stroke 0.2s ease;
+            cursor: pointer;
+        }
+        .lot-polygon:hover {
+            filter: brightness(0.95);
+        }
+        .lot-polygon.active-lot {
+            stroke: #121513 !important;
+            stroke-width: 2.5px !important;
+        }
+
+        /* Contenedor interactivo para vista panorámica 360° */
+        .panorama-viewport {
+            cursor: grab;
+            user-select: none;
+            -webkit-user-select: none;
+            background-repeat: repeat-x;
+            background-size: auto 100%;
+            background-position: 0% center;
+        }
+        .panorama-viewport:active {
+            cursor: grabbing;
+        }
+    </style>
+</head>
+<body class="antialiased overflow-x-hidden selection:bg-obsidian selection:text-white">
+
+    <!-- ===================================================== -->
+    <!-- 1. HEADER MINIMALISTA Y FIJO                          -->
+    <!-- ===================================================== -->
+    <header id="navbar" class="fixed top-0 left-0 right-0 z-50 bg-obsidian/95 backdrop-blur-md border-b border-white/10 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8">
+            <div class="flex items-center justify-between h-[76px]">
+
+                <!-- Logotipo SELVA TERRA limpio -->
+                <a href="#inicio" class="flex items-center focus:outline-none" aria-label="Selva Terra Inicio">
+                    <svg class="h-10 w-auto" viewBox="0 0 360 95" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="goldMutedHeader" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#DFC484"/>
+                                <stop offset="50%" stop-color="#C5A052"/>
+                                <stop offset="100%" stop-color="#9E7E36"/>
+                            </linearGradient>
+                        </defs>
+                        <g transform="translate(4, 5)">
+                            <path d="M44 4 L8 34 C3 38 3 48 10 52 L34 62 C38 64 38 71 32 71 L8 71 L8 82 L36 82 C48 82 52 70 46 60 L22 48 C18 46 18 40 22 37 L44 19 V4 Z" fill="#FFFFFF"/>
+                            <path d="M48 4 L88 38 H74 L48 16 V4 Z" fill="url(#goldMutedHeader)"/>
+                            <rect x="42" y="24" width="5" height="5" fill="url(#goldMutedHeader)"/>
+                            <rect x="49" y="24" width="5" height="5" fill="url(#goldMutedHeader)"/>
+                            <rect x="42" y="31" width="5" height="5" fill="url(#goldMutedHeader)"/>
+                            <rect x="49" y="31" width="5" height="5" fill="url(#goldMutedHeader)"/>
+                            <path d="M22 42 H76 V53 H56 V82 H44 V53 H35 L22 42 Z" fill="url(#goldMutedHeader)"/>
+                        </g>
+                        <text x="104" y="54" font-family="Montserrat, sans-serif" font-weight="700" font-size="34" letter-spacing="2" fill="#FFFFFF">SELVA</text>
+                        <text x="232" y="54" font-family="Montserrat, sans-serif" font-weight="700" font-size="34" letter-spacing="2" fill="url(#goldMutedHeader)">TERRA</text>
+                        <text x="105" y="75" font-family="Montserrat, sans-serif" font-weight="400" font-size="9.5" letter-spacing="2.4" fill="#CBD5E1">TERRENOS</text>
+                        <circle cx="182" cy="71.5" r="2.5" fill="url(#goldMutedHeader)"/>
+                        <text x="191" y="75" font-family="Montserrat, sans-serif" font-weight="400" font-size="9.5" letter-spacing="2.4" fill="#CBD5E1">PROYECTOS</text>
+                        <circle cx="278" cy="71.5" r="2.5" fill="url(#goldMutedHeader)"/>
+                        <text x="287" y="75" font-family="Montserrat, sans-serif" font-weight="400" font-size="9.5" letter-spacing="2.4" fill="#CBD5E1">TU FUTURO</text>
+                    </svg>
+                </a>
+
+                <!-- Navegación Desktop (estilo Edifica: limpia y espaciada) -->
+                <nav class="hidden lg:flex items-center space-x-9 text-[11px] font-medium tracking-[0.18em] uppercase text-white/80">
+                    <a href="#atributos" class="hover:text-white transition-colors">Proyecto</a>
+                    <a href="#vista-360" class="hover:text-white transition-colors">Vista 360°</a>
+                    <a href="#planos" class="hover:text-white transition-colors">Planos</a>
+                    <a href="#ubicacion" class="hover:text-white transition-colors">Ubicación</a>
+                    <a href="#galeria" class="hover:text-white transition-colors">Galería</a>
+                </nav>
+
+                <!-- Botón Agenda tu Visita + Menú Móvil -->
+                <div class="flex items-center space-x-3">
+                    <a href="#cotizar" class="hidden sm:inline-flex items-center justify-center px-6 py-2.5 rounded-md bg-champagne hover:bg-champagne-dark text-white text-[11px] font-semibold tracking-[0.16em] uppercase transition-colors">
+                        Agenda tu Visita
+                    </a>
+                    <button id="mobile-menu-btn" type="button" class="lg:hidden p-2 rounded-md text-white/90 hover:bg-white/10 focus:outline-none" aria-label="Abrir menú">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menú Móvil -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-obsidian border-t border-white/10 px-6 py-6 space-y-4">
+            <a href="#atributos" class="mobile-link block text-xs font-medium tracking-[0.18em] uppercase text-white/80 hover:text-white py-1">Proyecto</a>
+            <a href="#vista-360" class="mobile-link block text-xs font-medium tracking-[0.18em] uppercase text-white/80 hover:text-white py-1">Vista 360°</a>
+            <a href="#planos" class="mobile-link block text-xs font-medium tracking-[0.18em] uppercase text-white/80 hover:text-white py-1">Planos</a>
+            <a href="#ubicacion" class="mobile-link block text-xs font-medium tracking-[0.18em] uppercase text-white/80 hover:text-white py-1">Ubicación</a>
+            <a href="#galeria" class="mobile-link block text-xs font-medium tracking-[0.18em] uppercase text-white/80 hover:text-white py-1">Galería</a>
+            <div class="pt-3 border-t border-white/10">
+                <a href="#cotizar" class="mobile-link block w-full text-center py-3 rounded-md bg-champagne text-white text-xs font-semibold tracking-[0.16em] uppercase">
+                    Agenda tu Visita
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================== -->
+    <!-- 2. HERO EDITORIAL + BARRA DE DATOS (Estilo Edifica)   -->
+    <!-- ===================================================== -->
+    <section id="inicio" class="relative min-h-[88vh] flex flex-col justify-end pt-28 bg-obsidian">
+        <!-- Imagen principal full-bleed -->
+        <div class="absolute inset-0 z-0">
+            <img
+                src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1920&q=85"
+                onerror="this.onerror=null; this.src='https://placehold.co/1920x1080/121513/B59449?text=Altos+del+Prado+-+Selva+Terra';"
+                alt="Proyecto Altos del Prado - Selva Terra SAC"
+                class="w-full h-full object-cover opacity-65"
+            >
+            <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/45 to-obsidian/30"></div>
+        </div>
+
+        <!-- Texto principal minimalista -->
+        <div class="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 w-full pb-14 pt-20">
+            <div class="max-w-2xl">
+                <p class="text-[11px] font-semibold tracking-[0.25em] uppercase text-champagne-light mb-4">
+                    Precio de Lanzamiento &nbsp;·&nbsp; Puerto Maldonado
+                </p>
+                <h1 class="text-3xl sm:text-5xl lg:text-[54px] font-light text-white leading-[1.15] tracking-tight mb-6">
+                    Proyecto <span class="font-semibold">Altos del Prado</span>
+                </h1>
+                <p class="text-sm sm:text-base text-white/80 font-light leading-relaxed max-w-xl mb-8">
+                    Lotes urbanos reales de 200 m² con Título de Propiedad, servicios básicos y canales de drenaje pluvial, al costado de la Urb. Piamonte. Terreno 100% limpio y listo para elegir tu lote.
+                </p>
+                <div class="flex flex-wrap gap-3">
+                    <a href="#cotizar" class="inline-flex items-center justify-center px-7 py-3.5 rounded-md bg-champagne hover:bg-champagne-dark text-white text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors">
+                        Ven y conoce tu terreno
+                    </a>
+                    <a href="#planos" class="inline-flex items-center justify-center px-7 py-3.5 rounded-md bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/25 text-white text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors">
+                        Ver lotes disponibles
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Barra blanca inferior de indicadores (sin precios totales, según política comercial) -->
+        <div class="relative z-10 bg-white border-b border-neutral-200">
+            <div class="max-w-7xl mx-auto px-5 sm:px-8">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-neutral-200">
+
+                    <div class="py-6 sm:pr-6">
+                        <p class="text-[10px] font-semibold uppercase tracking-[0.2em] text-neutral-400">Cuota Inicial</p>
+                        <p class="text-2xl font-semibold text-obsidian mt-1">S/ 7,500</p>
+                        <p class="text-xs text-champagne-dark font-medium mt-0.5">24 meses sin intereses · Sin bancos</p>
+                    </div>
+
+                    <div class="py-6 sm:px-6">
+                        <p class="text-[10px] font-semibold uppercase tracking-[0.2em] text-neutral-400">Ubicación Urbana</p>
+                        <p class="text-sm font-medium text-obsidian mt-1.5">Al costado de Urb. Piamonte</p>
+                        <p class="text-xs text-neutral-500 mt-0.5">Carretera al Prado · Tambopata</p>
+                    </div>
+
+                    <div class="py-6 sm:pr-6 lg:px-6">
+                        <p class="text-[10px] font-semibold uppercase tracking-[0.2em] text-neutral-400">Metraje Real</p>
+                        <p class="text-sm font-medium text-obsidian mt-1.5">Lote estándar de 200 m² (10 x 20 m)</p>
+                        <p class="text-xs text-neutral-500 mt-0.5">Especiales y esquinas hasta 305 m²</p>
+                    </div>
+
+                    <div class="py-6 sm:pl-6 flex items-center justify-start lg:justify-end">
+                        <button type="button" onclick="openBrochureModal()" class="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3 rounded-md border border-obsidian text-obsidian hover:bg-obsidian hover:text-white text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors">
+                            <i data-lucide="map" class="w-3.5 h-3.5 mr-2.5"></i>
+                            Pide el Plano
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- 3. PILARES DE VALOR (Atributos Confirmados)           -->
+    <!-- ===================================================== -->
+    <section id="atributos" class="py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
+                <div class="max-w-xl">
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-champagne mb-2">Inversión Inteligente</p>
+                    <h2 class="text-3xl sm:text-4xl font-light text-obsidian tracking-tight">
+                        ¿Por qué elegir <span class="font-semibold">Altos del Prado</span>?
+                    </h2>
+                </div>
+                <p class="text-xs text-neutral-500 max-w-sm leading-relaxed">
+                    Propiedad segura, infraestructura diseñada para el clima de Madre de Dios y respaldo formal de Selva Terra SAC.
+                </p>
+            </div>
+
+            <!-- Grilla minimalista de 8 pilares reales -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-12">
+                <div class="group">
+                    <i data-lucide="file-check-2" stroke-width="1.25" class="w-8 h-8 text-champagne mb-4"></i>
+                    <h3 class="text-sm font-semibold text-obsidian mb-1.5">Título de Propiedad</h3>
+                    <p class="text-xs text-neutral-500 leading-relaxed">Seguridad jurídica real y respaldo formal de Selva Terra SAC. Cero informalidad.</p>
+                </div>
+
+                <div class="group">
+                    <i data-lucide="cloud-rain" stroke-width="1.25" class="w-8 h-8 text-champagne mb-4"></i>
+                    <h3 class="text-sm font-semibold text-obsidian mb-1.5">Drenaje Pluvial Anti-Lluvias</h3>
+                    <p class="text-xs text-neutral-500 leading-relaxed">Calles diseñadas con canales pluviales para evitar empozamientos e inundaciones.</p>
+                </div>
+
+                <div class="group">
+                    <i data-lucide="droplets" stroke-width="1.25" class="w-8 h-8 text-champagne mb-4"></i>
+                    <h3 class="text-sm font-semibold text-obsidian mb-1.5">Agua y Luz Habilitados</h3>
+                    <p class="text-xs text-neutral-500 leading-relaxed">Se entrega con factibilidad e instalación de servicios básicos esenciales.</p>
+                </div>
+
+                <div class="group">
+                    <i data-lucide="maximize-2" stroke-width="1.25" class="w-8 h-8 text-champagne mb-4"></i>
+                    <h3 class="text-sm font-semibold text-obsidian mb-1.5">Lotes Reales de 200 m²</h3>
+                    <p class="text-xs text-neutral-500 leading-relaxed">10 x 20 m: el doble del estándar local para construir casa amplia, cochera y patio.</p>
+                </div>
+
+                <div class="group">
+                    <i data-lucide="building-2" stroke-width="1.25" class="w-8 h-8 text-champagne mb-4"></i>
+                    <h3 class="text-sm font-semibold text-obsidian mb-1.5">Pegado a Urb. Piamonte</h3>
+                    <p class="text-xs text-neutral-500 leading-relaxed">Ubicación urbana consolidada junto a una zona ya habitada, sin trochas alejadas.</p>
+                </div>
+
+                <div class="group">
+                    <i data-lucide="wallet" stroke-width="1.25" class="w-8 h-8 text-champagne mb-4"></i>
+                    <h3 class="text-sm font-semibold text-obsidian mb-1.5">Crédito Directo sin Bancos</h3>
+                    <p class="text-xs text-neutral-500 leading-relaxed">Inicial de S/ 7,500 y saldo financiado hasta en 24 meses sin intereses.</p>
+                </div>
+
+                <div class="group">
+                    <i data-lucide="sun" stroke-width="1.25" class="w-8 h-8 text-champagne mb-4"></i>
+                    <h3 class="text-sm font-semibold text-obsidian mb-1.5">Terreno 100% Limpio</h3>
+                    <p class="text-xs text-neutral-500 leading-relaxed">Totalmente despejado y listo para que vengas a conocer y elegir tu terreno hoy.</p>
+                </div>
+
+                <div class="group">
+                    <i data-lucide="navigation" stroke-width="1.25" class="w-8 h-8 text-champagne mb-4"></i>
+                    <h3 class="text-sm font-semibold text-obsidian mb-1.5">A 12–15 min del Centro</h3>
+                    <p class="text-xs text-neutral-500 leading-relaxed">Salida directa a Carretera al Prado, conexión fluida hacia Jr. Atahualpa y Mercado 3 de Mayo.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- 4. VISTA PANORÁMICA 360° (Como en Edifica Ascent)     -->
+    <!-- ===================================================== -->
+    <section id="vista-360" class="py-24 bg-stoneBg border-y border-neutral-200/80">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+                <div>
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-champagne mb-2">Recorrido Interactivo</p>
+                    <h2 class="text-3xl sm:text-4xl font-light text-obsidian tracking-tight">
+                        Vista Panorámica <span class="font-semibold">360°</span>
+                    </h2>
+                </div>
+
+                <!-- Selector de escenas 360° -->
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="setPanoramaScene(0)" id="pano-btn-0" class="pano-tab px-4 py-2 rounded-md text-[11px] font-semibold uppercase tracking-[0.14em] bg-obsidian text-white transition-colors">
+                        Vista del Terreno
+                    </button>
+                    <button type="button" onclick="setPanoramaScene(1)" id="pano-btn-1" class="pano-tab px-4 py-2 rounded-md text-[11px] font-semibold uppercase tracking-[0.14em] bg-white text-neutral-600 border border-neutral-200 hover:border-obsidian transition-colors">
+                        Colindancia Piamonte
+                    </button>
+                    <button type="button" onclick="setPanoramaScene(2)" id="pano-btn-2" class="pano-tab px-4 py-2 rounded-md text-[11px] font-semibold uppercase tracking-[0.14em] bg-white text-neutral-600 border border-neutral-200 hover:border-obsidian transition-colors">
+                        Acceso Carretera al Prado
+                    </button>
+                </div>
+            </div>
+
+            <!-- Visor 360° interactivo (arrastrable con mouse o dedo) -->
+            <div class="relative rounded-xl overflow-hidden bg-obsidian border border-neutral-200 shadow-sm">
+                <div id="panorama-viewer" class="panorama-viewport relative w-full h-[380px] sm:h-[480px] lg:h-[540px]">
+                    <!-- Overlay suave superior -->
+                    <div class="absolute inset-0 bg-gradient-to-t from-obsidian/55 via-transparent to-obsidian/20 pointer-events-none"></div>
+
+                    <!-- Indicador central 360° (desaparece suavemente al interactuar) -->
+                    <div id="pano-hint" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none transition-opacity duration-500">
+                        <div class="w-20 h-20 rounded-full bg-obsidian/70 backdrop-blur-md border border-white/30 flex flex-col items-center justify-center text-white mb-3">
+                            <span class="text-lg font-semibold tracking-wider">360°</span>
+                            <i data-lucide="move-horizontal" stroke-width="1.5" class="w-4 h-4 text-champagne-light mt-0.5"></i>
+                        </div>
+                        <span class="px-4 py-1.5 rounded-full bg-obsidian/70 backdrop-blur-md text-[11px] font-medium tracking-[0.15em] uppercase text-white/90">
+                            Arrastra para explorar Altos del Prado
+                        </span>
+                    </div>
+
+                    <!-- Barra inferior del visor -->
+                    <div class="absolute bottom-5 left-5 right-5 flex items-center justify-between pointer-events-none">
+                        <div class="bg-obsidian/75 backdrop-blur-md px-4 py-2 rounded-md border border-white/15">
+                            <p id="pano-caption" class="text-xs font-medium text-white tracking-wide">Vista Panorámica — Terreno 100% Limpio en Altos del Prado</p>
+                        </div>
+                        <div class="pointer-events-auto flex items-center space-x-2">
+                            <button type="button" onclick="nudgePanorama(-15)" class="p-2.5 rounded-md bg-obsidian/75 backdrop-blur-md text-white hover:bg-obsidian border border-white/15 transition-colors" aria-label="Girar izquierda">
+                                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                            </button>
+                            <button type="button" onclick="nudgePanorama(15)" class="p-2.5 rounded-md bg-obsidian/75 backdrop-blur-md text-white hover:bg-obsidian border border-white/15 transition-colors" aria-label="Girar derecha">
+                                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <p class="text-xs text-neutral-400 mt-4 text-right">
+                * Espacio preparado para integrar tus fotografías 360° reales de Altos del Prado (dron o cámara 360°).
+            </p>
+        </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- 5. PLANO DE LOTIZACIÓN INTERACTIVO (Estilo CAD)       -->
+    <!-- ===================================================== -->
+    <section id="planos" class="py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+                <div>
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-champagne mb-2">Lotización Oficial</p>
+                    <h2 class="text-3xl sm:text-4xl font-light text-obsidian tracking-tight">
+                        Planos y <span class="font-semibold">Disponibilidad</span>
+                    </h2>
+                </div>
+
+                <!-- Leyenda discreta -->
+                <div class="flex flex-wrap items-center gap-6 text-xs text-neutral-600">
+                    <span class="inline-flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-sm bg-[#DCECE3] border border-[#5D9B7A]"></span> Disponible
+                    </span>
+                    <span class="inline-flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-sm bg-[#F4EBD6] border border-[#B59449]"></span> Reservado
+                    </span>
+                    <span class="inline-flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-sm bg-[#E5E7EB] border border-[#9CA3AF]"></span> Vendido
+                    </span>
+                </div>
+            </div>
+
+            <!-- Pestañas de Vista (Plano General + Zoom por Manzana) -->
+            <div class="flex items-center space-x-6 sm:space-x-8 border-b border-neutral-200 mb-8 overflow-x-auto">
+                <button type="button" onclick="switchBlock('ALL')" id="tab-block-ALL" class="block-tab pb-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-obsidian border-b-2 border-obsidian whitespace-nowrap transition-colors">
+                    Plano General (27 Lotes)
+                </button>
+                <button type="button" onclick="switchBlock('A')" id="tab-block-A" class="block-tab pb-3.5 text-xs font-medium uppercase tracking-[0.16em] text-neutral-400 hover:text-obsidian border-b-2 border-transparent whitespace-nowrap transition-colors">
+                    Manzana A
+                </button>
+                <button type="button" onclick="switchBlock('B')" id="tab-block-B" class="block-tab pb-3.5 text-xs font-medium uppercase tracking-[0.16em] text-neutral-400 hover:text-obsidian border-b-2 border-transparent whitespace-nowrap transition-colors">
+                    Manzana B
+                </button>
+                <button type="button" onclick="switchBlock('C')" id="tab-block-C" class="block-tab pb-3.5 text-xs font-medium uppercase tracking-[0.16em] text-neutral-400 hover:text-obsidian border-b-2 border-transparent whitespace-nowrap transition-colors">
+                    Manzana C
+                </button>
+                <button type="button" onclick="switchBlock('D')" id="tab-block-D" class="block-tab pb-3.5 text-xs font-medium uppercase tracking-[0.16em] text-neutral-400 hover:text-obsidian border-b-2 border-transparent whitespace-nowrap transition-colors">
+                    Manzana D
+                </button>
+                <button type="button" onclick="switchBlock('E')" id="tab-block-E" class="block-tab pb-3.5 text-xs font-medium uppercase tracking-[0.16em] text-neutral-400 hover:text-obsidian border-b-2 border-transparent whitespace-nowrap transition-colors">
+                    Manzana E
+                </button>
+            </div>
+
+            <!-- Plano General Panorámico + Ficha Técnica Inferior -->
+            <div class="space-y-8">
+
+                <!-- Lienzo Arquitectónico Completo (Ancho completo para fidelidad del plano) -->
+                <div class="bg-stoneBg rounded-xl border border-neutral-200 p-4 sm:p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                        <span id="map-block-title" class="text-xs font-semibold uppercase tracking-[0.15em] text-obsidian">Plano General — Altos del Prado (Manzanas A a E)</span>
+                        <span id="available-count-badge" class="text-xs text-neutral-500">22 lotes disponibles</span>
+                    </div>
+
+                    <div class="bg-white rounded-lg border border-neutral-200/80 p-2 sm:p-4 overflow-x-auto">
+                        <svg id="lot-map-svg" viewBox="0 0 1120 330" class="w-full min-w-[760px] h-auto max-h-[420px] select-none transition-all duration-300" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Renderizado dinámico del plano completo -->
+                        </svg>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mt-3 text-[11px] text-neutral-400">
+                        <span>Haz clic sobre cualquier lote para ver sus medidas exactas. Usa las pestañas superiores para acercar cada manzana.</span>
+                        <span class="hidden sm:inline">Medidas expresadas en metros (m) y metros cuadrados (m²)</span>
+                    </div>
+                </div>
+
+                <!-- Ficha Técnica Horizontal del Lote Seleccionado -->
+                <div class="border border-neutral-200 rounded-xl p-6 sm:p-8 bg-white">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+                        <!-- Columna 1: Selector + Identificación (4 cols) -->
+                        <div class="lg:col-span-4 space-y-5">
+                            <div>
+                                <label for="lot-quick-select" class="block text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-400 mb-2">
+                                    Selector rápido de lote
+                                </label>
+                                <select id="lot-quick-select" onchange="selectLotById(this.value)" class="w-full rounded-md border border-neutral-300 bg-white px-3.5 py-2.5 text-sm font-medium text-obsidian focus:border-obsidian focus:outline-none">
+                                    <!-- Opciones dinámicas -->
+                                </select>
+                            </div>
+
+                            <div class="flex items-start justify-between pt-2 border-t border-neutral-100">
+                                <div>
+                                    <p id="detail-block" class="text-[11px] font-semibold uppercase tracking-[0.18em] text-champagne">Manzana A</p>
+                                    <h3 id="detail-title" class="text-2xl font-semibold text-obsidian mt-1">Lote 01</h3>
+                                </div>
+                                <span id="detail-status" class="px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-[#DCECE3] text-[#1F5138]">
+                                    Disponible
+                                </span>
+                            </div>
+
+                            <p id="detail-highlight" class="text-xs text-neutral-600 leading-relaxed">
+                                <!-- Dinámico -->
+                            </p>
+                        </div>
+
+                        <!-- Columna 2: Medidas Perimétricas Exactas (4 cols) -->
+                        <div class="lg:col-span-4 lg:border-x lg:border-neutral-200 lg:px-8">
+                            <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-400 mb-3">Medidas Perimétricas</p>
+                            <div id="detail-dimensions" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2 text-xs">
+                                <!-- Dinámico -->
+                            </div>
+                        </div>
+
+                        <!-- Columna 3: Área, Inicial y CTA (4 cols) -->
+                        <div class="lg:col-span-4 flex flex-col justify-between h-full space-y-6">
+                            <div class="grid grid-cols-2 gap-4 bg-stoneBg rounded-lg p-4 border border-neutral-200/70">
+                                <div>
+                                    <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-400">Área Total</p>
+                                    <p id="detail-area" class="text-xl sm:text-2xl font-semibold text-obsidian mt-1">305.46 m²</p>
+                                </div>
+                                <div>
+                                    <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-neutral-400">Cuota Inicial</p>
+                                    <p id="detail-price" class="text-xl sm:text-2xl font-semibold text-obsidian mt-1">S/ 7,500</p>
+                                    <p class="text-[10px] text-champagne-dark font-medium mt-0.5">24 meses sin intereses</p>
+                                </div>
+                            </div>
+
+                            <button id="detail-cta-btn" type="button" onclick="quoteSelectedLot()" class="w-full py-3.5 px-6 rounded-md bg-obsidian hover:bg-charcoal text-white text-xs font-semibold uppercase tracking-[0.16em] transition-colors">
+                                Consultar tarifa de lanzamiento
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- 6. UBICACIÓN ESTRATÉGICA (Puerto Maldonado)           -->
+    <!-- ===================================================== -->
+    <section id="ubicacion" class="py-24 bg-stoneBg border-y border-neutral-200/80">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+
+                <!-- Columna izquierda: Puntos de referencia por categoría -->
+                <div class="lg:col-span-5">
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-champagne mb-2">Conectividad Real</p>
+                    <h2 class="text-3xl sm:text-4xl font-light text-obsidian tracking-tight mb-4">
+                        Ubicación <span class="font-semibold">Estratégica</span>
+                    </h2>
+                    <p class="text-sm text-neutral-600 font-light leading-relaxed mb-8">
+                        Ubicado en zona urbana consolidada, pegado directamente a la <strong>Urb. Piamonte</strong>, con salida directa a la <strong>Carretera al Prado</strong> y a solo 12–15 minutos del centro de Puerto Maldonado.
+                    </p>
+
+                    <!-- Pestañas de categoría -->
+                    <div class="flex items-center space-x-6 border-b border-neutral-200 mb-4 overflow-x-auto">
+                        <button type="button" onclick="showLocationCategory('comercio')" id="loc-btn-comercio" class="loc-tab pb-2.5 text-[11px] font-semibold uppercase tracking-[0.15em] text-obsidian border-b-2 border-obsidian transition-colors whitespace-nowrap">
+                            Comercio
+                        </button>
+                        <button type="button" onclick="showLocationCategory('salud')" id="loc-btn-salud" class="loc-tab pb-2.5 text-[11px] font-medium uppercase tracking-[0.15em] text-neutral-400 hover:text-obsidian border-b-2 border-transparent transition-colors whitespace-nowrap">
+                            Salud y Entorno
+                        </button>
+                        <button type="button" onclick="showLocationCategory('conectividad')" id="loc-btn-conectividad" class="loc-tab pb-2.5 text-[11px] font-medium uppercase tracking-[0.15em] text-neutral-400 hover:text-obsidian border-b-2 border-transparent transition-colors whitespace-nowrap">
+                            Accesos
+                        </button>
+                    </div>
+
+                    <!-- Lista dinámica de puntos cercanos -->
+                    <ul id="location-points-list" class="divide-y divide-neutral-200/80">
+                        <!-- Renderizado dinámico -->
+                    </ul>
+                </div>
+
+                <!-- Columna derecha: Mapa referencial de Puerto Maldonado -->
+                <div class="lg:col-span-7">
+                    <div class="bg-white rounded-xl border border-neutral-200 overflow-hidden shadow-sm">
+                        <div class="relative h-[380px] sm:h-[440px] bg-neutral-100">
+                            <iframe
+                                title="Mapa de ubicación - Altos del Prado, Puerto Maldonado"
+                                src="https://www.openstreetmap.org/export/embed.html?bbox=-69.2550%2C-12.6250%2C-69.1550%2C-12.5650&layer=mapnik&marker=-12.5933%2C-69.1891"
+                                class="w-full h-full border-0 grayscale-[20%] contrast-[95%]"
+                                loading="lazy"
+                            ></iframe>
+                            <div class="absolute bottom-4 left-4 right-4 sm:right-auto bg-white/95 backdrop-blur-sm border border-neutral-200 rounded-lg px-4 py-3 shadow-sm">
+                                <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-champagne">Referencia Directa</p>
+                                <p class="text-xs font-semibold text-obsidian mt-0.5">Colindante a Urb. Piamonte · Carretera al Prado</p>
+                                <p class="text-[11px] text-neutral-500">Tambopata, Puerto Maldonado — Madre de Dios</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- 7. GALERÍA / NUESTROS ESPACIOS                        -->
+    <!-- ===================================================== -->
+    <section id="galeria" class="py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8">
+            <div class="max-w-xl mb-14">
+                <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-champagne mb-2">Proyección de Vivienda</p>
+                <h2 class="text-3xl sm:text-4xl font-light text-obsidian tracking-tight">
+                    Espacio real para <span class="font-semibold">tu familia</span>
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <figure class="group cursor-pointer" onclick="openLightbox('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1400&q=85', 'Lotes estándar de 200 m² (10 x 20 m): el doble del estándar local')">
+                    <div class="rounded-lg overflow-hidden bg-stoneBg aspect-[4/3]">
+                        <img
+                            src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80"
+                            onerror="this.onerror=null; this.src='https://placehold.co/800x600/F6F6F4/1E2320?text=Lotes+200m2';"
+                            alt="Vivienda amplia en lote de 200 m2"
+                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        >
+                    </div>
+                    <figcaption class="mt-3.5">
+                        <p class="text-xs font-semibold text-obsidian">Lotes de 200 m² (10 x 20 m)</p>
+                        <p class="text-xs text-neutral-500 mt-0.5">Espacio de sobra para casa amplia, cochera, patio y jardín</p>
+                    </figcaption>
+                </figure>
+
+                <figure class="group cursor-pointer" onclick="openLightbox('https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1400&q=85', 'Infraestructura preparada con canales de drenaje pluvial y servicios básicos')">
+                    <div class="rounded-lg overflow-hidden bg-stoneBg aspect-[4/3]">
+                        <img
+                            src="https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=800&q=80"
+                            onerror="this.onerror=null; this.src='https://placehold.co/800x600/F6F6F4/1E2320?text=Infraestructura';"
+                            alt="Infraestructura urbana"
+                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        >
+                    </div>
+                    <figcaption class="mt-3.5">
+                        <p class="text-xs font-semibold text-obsidian">Infraestructura Anti-Lluvias</p>
+                        <p class="text-xs text-neutral-500 mt-0.5">Calles con drenaje pluvial, agua y luz habilitados</p>
+                    </figcaption>
+                </figure>
+
+                <figure class="group cursor-pointer" onclick="openLightbox('https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1400&q=85', 'Terreno 100% limpio y despejado al costado de la Urb. Piamonte')">
+                    <div class="rounded-lg overflow-hidden bg-stoneBg aspect-[4/3]">
+                        <img
+                            src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80"
+                            onerror="this.onerror=null; this.src='https://placehold.co/800x600/F6F6F4/1E2320?text=Terreno+Limpio';"
+                            alt="Terreno limpio listo para visitar"
+                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        >
+                    </div>
+                    <figcaption class="mt-3.5">
+                        <p class="text-xs font-semibold text-obsidian">Terreno 100% Limpio</p>
+                        <p class="text-xs text-neutral-500 mt-0.5">Listo para visitas en campo junto a la Urb. Piamonte</p>
+                    </figcaption>
+                </figure>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- 8. FORMULARIO "AGENDA TU VISITA" (Limpio y Sobrio)    -->
+    <!-- ===================================================== -->
+    <section id="cotizar" class="py-24 bg-stoneBg border-t border-neutral-200/80">
+        <div class="max-w-5xl mx-auto px-5 sm:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+
+                <!-- Info izquierda -->
+                <div class="lg:col-span-5">
+                    <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-champagne mb-2">¡No te quedes fuera!</p>
+                    <h2 class="text-3xl font-light text-obsidian tracking-tight mb-4">
+                        Ven y conoce <span class="font-semibold">tu terreno</span> en Altos del Prado
+                    </h2>
+                    <p class="text-sm text-neutral-600 font-light leading-relaxed mb-6">
+                        Déjanos tus datos para recibir el <strong>plano de lotes disponibles</strong>, conocer la <strong>tarifa preferencial de ingreso</strong> y agendar una visita guiada sin compromiso.
+                    </p>
+
+                    <!-- Resumen financiero aprobado -->
+                    <div class="bg-white border border-neutral-200 rounded-lg p-4 mb-6 space-y-1.5">
+                        <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-champagne">Facilidades de Lanzamiento</p>
+                        <p class="text-xs font-medium text-obsidian">• Cuota inicial: S/ 7,500</p>
+                        <p class="text-xs font-medium text-obsidian">• Financiamiento directo hasta en 24 meses sin intereses</p>
+                        <p class="text-xs font-medium text-obsidian">• Sin evaluación bancaria · Entrega con Título de Propiedad</p>
+                    </div>
+
+                    <div class="space-y-3.5 text-xs text-neutral-600 border-t border-neutral-200 pt-6">
+                        <div class="flex items-center space-x-3">
+                            <i data-lucide="map-pin" stroke-width="1.5" class="w-4 h-4 text-champagne"></i>
+                            <span>Puerto Maldonado, Tambopata — Madre de Dios</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <i data-lucide="phone" stroke-width="1.5" class="w-4 h-4 text-champagne"></i>
+                            <span>+51 999 000 000</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <i data-lucide="mail" stroke-width="1.5" class="w-4 h-4 text-champagne"></i>
+                            <span>ventas@selvaterra.pe</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Formulario derecha -->
+                <div class="lg:col-span-7 bg-white border border-neutral-200 rounded-xl p-6 sm:p-10">
+                    <form id="quote-form" onsubmit="handleQuoteSubmit(event)" class="space-y-5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="firstName" class="block text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-500 mb-1.5">Nombres *</label>
+                                <input id="firstName" type="text" required class="w-full rounded-md border border-neutral-300 px-3.5 py-2.5 text-sm text-obsidian focus:border-obsidian focus:outline-none">
+                            </div>
+                            <div>
+                                <label for="lastName" class="block text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-500 mb-1.5">Apellidos *</label>
+                                <input id="lastName" type="text" required class="w-full rounded-md border border-neutral-300 px-3.5 py-2.5 text-sm text-obsidian focus:border-obsidian focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="email" class="block text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-500 mb-1.5">Correo electrónico *</label>
+                                <input id="email" type="email" required class="w-full rounded-md border border-neutral-300 px-3.5 py-2.5 text-sm text-obsidian focus:border-obsidian focus:outline-none">
+                            </div>
+                            <div>
+                                <label for="phone" class="block text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-500 mb-1.5">Teléfono / WhatsApp *</label>
+                                <input id="phone" type="tel" required class="w-full rounded-md border border-neutral-300 px-3.5 py-2.5 text-sm text-obsidian focus:border-obsidian focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="lotInterest" class="block text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-500 mb-1.5">Lote de interés</label>
+                                <input id="lotInterest" type="text" value="Manzana A - Lote 01 (305.46 m²)" class="w-full rounded-md border border-neutral-300 bg-stoneBg px-3.5 py-2.5 text-sm font-medium text-obsidian focus:border-obsidian focus:outline-none">
+                            </div>
+                            <div>
+                                <label for="timeframe" class="block text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-500 mb-1.5">¿Qué deseas solicitar?</label>
+                                <select id="timeframe" class="w-full rounded-md border border-neutral-300 bg-white px-3.5 py-2.5 text-sm text-obsidian focus:border-obsidian focus:outline-none">
+                                    <option value="Agenda tu visita">Agendar una visita al terreno</option>
+                                    <option value="Plano y tarifa de lanzamiento">Pedir plano y tarifa de lanzamiento</option>
+                                    <option value="Financiamiento directo">Consultar financiamiento a 24 meses</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="comments" class="block text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-500 mb-1.5">¿Tienes algún comentario?</label>
+                            <textarea id="comments" rows="3" class="w-full rounded-md border border-neutral-300 px-3.5 py-2.5 text-sm text-obsidian focus:border-obsidian focus:outline-none"></textarea>
+                        </div>
+
+                        <div class="space-y-2 text-xs text-neutral-500">
+                            <label class="flex items-start space-x-2.5 cursor-pointer">
+                                <input type="checkbox" required class="mt-0.5 rounded border-neutral-300 accent-obsidian">
+                                <span>Acepto el tratamiento de mis datos personales conforme a la <button type="button" onclick="openPrivacyModal()" class="text-obsidian underline">Política de Privacidad</button> de Selva Terra SAC. (*)</span>
+                            </label>
+                            <div class="flex items-center gap-4 pt-1">
+                                <span>Autorizo envío de información comercial:</span>
+                                <label class="inline-flex items-center space-x-1 cursor-pointer">
+                                    <input type="radio" name="marketing" value="si" checked class="accent-obsidian">
+                                    <span>Sí</span>
+                                </label>
+                                <label class="inline-flex items-center space-x-1 cursor-pointer">
+                                    <input type="radio" name="marketing" value="no" class="accent-obsidian">
+                                    <span>No</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full py-3.5 rounded-md bg-obsidian hover:bg-charcoal text-white text-xs font-semibold uppercase tracking-[0.18em] transition-colors">
+                            Agenda tu Visita / Pedir Plano
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- 9. FOOTER CORPORATIVO                                 -->
+    <!-- ===================================================== -->
+    <footer class="bg-obsidian text-neutral-400 py-16">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10 pb-12 border-b border-white/10">
+                <div>
+                    <svg class="h-9 w-auto mb-4" viewBox="0 0 360 95" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="goldMutedFooter" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#DFC484"/>
+                                <stop offset="50%" stop-color="#C5A052"/>
+                                <stop offset="100%" stop-color="#9E7E36"/>
+                            </linearGradient>
+                        </defs>
+                        <g transform="translate(4, 5)">
+                            <path d="M44 4 L8 34 C3 38 3 48 10 52 L34 62 C38 64 38 71 32 71 L8 71 L8 82 L36 82 C48 82 52 70 46 60 L22 48 C18 46 18 40 22 37 L44 19 V4 Z" fill="#FFFFFF"/>
+                            <path d="M48 4 L88 38 H74 L48 16 V4 Z" fill="url(#goldMutedFooter)"/>
+                            <rect x="42" y="24" width="5" height="5" fill="url(#goldMutedFooter)"/>
+                            <rect x="49" y="24" width="5" height="5" fill="url(#goldMutedFooter)"/>
+                            <rect x="42" y="31" width="5" height="5" fill="url(#goldMutedFooter)"/>
+                            <rect x="49" y="31" width="5" height="5" fill="url(#goldMutedFooter)"/>
+                            <path d="M22 42 H76 V53 H56 V82 H44 V53 H35 L22 42 Z" fill="url(#goldMutedFooter)"/>
+                        </g>
+                        <text x="104" y="54" font-family="Montserrat, sans-serif" font-weight="700" font-size="34" letter-spacing="2" fill="#FFFFFF">SELVA</text>
+                        <text x="232" y="54" font-family="Montserrat, sans-serif" font-weight="700" font-size="34" letter-spacing="2" fill="url(#goldMutedFooter)">TERRA</text>
+                        <text x="105" y="75" font-family="Montserrat, sans-serif" font-weight="400" font-size="9.5" letter-spacing="2.4" fill="#9CA3AF">TERRENOS</text>
+                        <circle cx="182" cy="71.5" r="2.5" fill="url(#goldMutedFooter)"/>
+                        <text x="191" y="75" font-family="Montserrat, sans-serif" font-weight="400" font-size="9.5" letter-spacing="2.4" fill="#9CA3AF">PROYECTOS</text>
+                        <circle cx="278" cy="71.5" r="2.5" fill="url(#goldMutedFooter)"/>
+                        <text x="287" y="75" font-family="Montserrat, sans-serif" font-weight="400" font-size="9.5" letter-spacing="2.4" fill="#9CA3AF">TU FUTURO</text>
+                    </svg>
+                    <p class="text-xs leading-relaxed text-neutral-400 max-w-xs">
+                        Selva Terra SAC — Desarrollo y comercialización de proyectos de lotización urbana y comercial en Puerto Maldonado, Madre de Dios.
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="text-[11px] font-semibold uppercase tracking-[0.18em] text-white mb-4">Altos del Prado</h4>
+                    <ul class="space-y-2.5 text-xs">
+                        <li><a href="#atributos" class="hover:text-white transition-colors">Pilares del Proyecto</a></li>
+                        <li><a href="#vista-360" class="hover:text-white transition-colors">Vista Panorámica 360°</a></li>
+                        <li><a href="#planos" class="hover:text-white transition-colors">Plano de Lotización</a></li>
+                        <li><a href="#ubicacion" class="hover:text-white transition-colors">Ubicación Estratégica</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-[11px] font-semibold uppercase tracking-[0.18em] text-white mb-4">Legal</h4>
+                    <ul class="space-y-2.5 text-xs">
+                        <li><button type="button" onclick="openPrivacyModal()" class="hover:text-white transition-colors">Política de Privacidad</button></li>
+                        <li><button type="button" onclick="openBrochureModal()" class="hover:text-white transition-colors">Pide el Plano de Lotes</button></li>
+                        <li><span class="text-neutral-500">Libro de Reclamaciones</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 text-[11px] text-neutral-500">
+                <p>* Las imágenes son referenciales. Proyecto desarrollado y comercializado por Selva Terra SAC en Tambopata, Puerto Maldonado.</p>
+                <p class="shrink-0">© 2026 Selva Terra SAC.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Botón discreto de WhatsApp -->
+    <a href="#cotizar" onclick="prefillWhatsAppIntent()" class="fixed bottom-6 right-6 z-40 w-12 h-12 rounded-full bg-obsidian hover:bg-champagne text-white flex items-center justify-center shadow-lg border border-white/15 transition-colors" aria-label="Contactar por WhatsApp" title="WhatsApp">
+        <i data-lucide="message-circle" stroke-width="1.75" class="w-5 h-5"></i>
+    </a>
+
+    <!-- ===================================================== -->
+    <!-- MODALES LIMPIOS                                       -->
+    <!-- ===================================================== -->
+    <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-obsidian/70 backdrop-blur-sm p-4">
+        <div class="bg-white text-obsidian rounded-xl max-w-md w-full p-7 shadow-2xl relative">
+            <button type="button" onclick="closeModal()" class="absolute top-5 right-5 text-neutral-400 hover:text-obsidian" aria-label="Cerrar">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <h3 id="modal-title" class="text-lg font-semibold text-obsidian mb-3">Título</h3>
+            <div id="modal-body" class="text-xs text-neutral-600 leading-relaxed space-y-2.5 mb-6"></div>
+            <button type="button" onclick="closeModal()" class="w-full py-3 rounded-md bg-obsidian text-white text-[11px] font-semibold uppercase tracking-[0.16em] hover:bg-charcoal transition-colors">
+                Cerrar
+            </button>
+        </div>
+    </div>
+
+    <div id="lightbox-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-obsidian/90 backdrop-blur-sm p-4" onclick="closeLightbox()">
+        <div class="max-w-4xl w-full relative" onclick="event.stopPropagation()">
+            <button type="button" onclick="closeLightbox()" class="absolute -top-10 right-0 text-white/80 hover:text-white flex items-center space-x-1 text-xs uppercase tracking-widest">
+                <span>Cerrar</span>
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <img id="lightbox-img" src="" alt="Vista ampliada" class="w-full max-h-[80vh] object-contain rounded-lg">
+            <p id="lightbox-caption" class="text-center text-white/90 text-xs tracking-wide mt-4"></p>
+        </div>
+    </div>
+
+    <!-- ===================================================== -->
+    <!-- LÓGICA JAVASCRIPT                                     -->
+    <!-- ===================================================== -->
+    <script>
+        // -----------------------------------------------------------
+        // 1. VISOR PANORÁMICO 360° INTERACTIVO
+        // -----------------------------------------------------------
+        const panoramaScenes = [
+            {
+                caption: "Vista Panorámica — Terreno 100% Limpio en Altos del Prado",
+                image: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=2400&q=85"
+            },
+            {
+                caption: "Colindancia Urbana — Pegado directamente a la Urb. Piamonte",
+                image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=2400&q=85"
+            },
+            {
+                caption: "Acceso Vial — Salida directa hacia Carretera al Prado",
+                image: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=2400&q=85"
+            }
+        ];
+
+        let panoPosX = 0;
+
+        function setPanoramaScene(index) {
+            const scene = panoramaScenes[index] || panoramaScenes[0];
+            const viewer = document.getElementById('panorama-viewer');
+            const caption = document.getElementById('pano-caption');
+
+            if (viewer) {
+                viewer.style.backgroundImage = `url('${scene.image}')`;
+                panoPosX = 0;
+                viewer.style.backgroundPosition = `${panoPosX}px center`;
+            }
+            if (caption) {
+                caption.textContent = scene.caption;
+            }
+
+            document.querySelectorAll('.pano-tab').forEach((btn, i) => {
+                if (i === index) {
+                    btn.className = "pano-tab px-4 py-2 rounded-md text-[11px] font-semibold uppercase tracking-[0.14em] bg-obsidian text-white transition-colors";
+                } else {
+                    btn.className = "pano-tab px-4 py-2 rounded-md text-[11px] font-semibold uppercase tracking-[0.14em] bg-white text-neutral-600 border border-neutral-200 hover:border-obsidian transition-colors";
+                }
+            });
+        }
+
+        function nudgePanorama(deltaPercent) {
+            const viewer = document.getElementById('panorama-viewer');
+            const hint = document.getElementById('pano-hint');
+            if (!viewer) return;
+            panoPosX += deltaPercent * 8;
+            viewer.style.backgroundPosition = `${panoPosX}px center`;
+            if (hint) hint.style.opacity = '0';
+        }
+
+        function initPanoramaControls() {
+            const viewer = document.getElementById('panorama-viewer');
+            const hint = document.getElementById('pano-hint');
+            if (!viewer) return;
+
+            let isDragging = false;
+            let startX = 0;
+
+            const startDrag = (clientX) => {
+                isDragging = true;
+                startX = clientX;
+                if (hint) hint.style.opacity = '0';
+            };
+
+            const moveDrag = (clientX) => {
+                if (!isDragging) return;
+                const deltaX = clientX - startX;
+                startX = clientX;
+                panoPosX += deltaX * 1.4;
+                viewer.style.backgroundPosition = `${panoPosX}px center`;
+            };
+
+            const endDrag = () => {
+                isDragging = false;
+            };
+
+            viewer.addEventListener('mousedown', (e) => startDrag(e.clientX));
+            window.addEventListener('mousemove', (e) => moveDrag(e.clientX));
+            window.addEventListener('mouseup', endDrag);
+
+            viewer.addEventListener('touchstart', (e) => {
+                if (e.touches.length > 0) startDrag(e.touches[0].clientX);
+            }, { passive: true });
+            viewer.addEventListener('touchmove', (e) => {
+                if (e.touches.length > 0) moveDrag(e.touches[0].clientX);
+            }, { passive: true });
+            viewer.addEventListener('touchend', endDrag);
+        }
+
+        // -----------------------------------------------------------
+        // 2. PLANO DE LOTIZACIÓN COMPLETO (27 LOTES REALES)
+        //    * Geometría fiel al plano oficial de Altos del Prado
+        //    * Sin precios totales públicos (solo inicial S/ 7,500)
+        // -----------------------------------------------------------
+        const blockViews = {
+            ALL: { title: "Plano General — Altos del Prado (Manzanas A a E)", viewBox: "0 0 1120 330" },
+            A:   { title: "Manzana A — Lote de Ingreso + Lotes 01 al 04", viewBox: "5 35 255 275" },
+            B:   { title: "Manzana B — Lotes 01 al 06 (200 m² a 262.87 m²)", viewBox: "250 80 220 225" },
+            C:   { title: "Manzana C — Lotes 01 al 06 (200 m² a 240.25 m²)", viewBox: "470 80 220 225" },
+            D:   { title: "Manzana D — Lotes 01 al 06 (200 m² a 217.65 m²)", viewBox: "690 80 220 225" },
+            E:   { title: "Manzana E — Lotes 01 al 04 (195.04 m² a 218.23 m²)", viewBox: "910 80 185 225" }
+        };
+
+        const allLots = [
+            // --- MANZANA A (Ingreso + 4 Lotes) ---
+            {
+                id: "A-1T", blockKey: "A", code: "Lote 1 (Ingreso)", shortLabel: "1", block: "Manzana A", area: "103.34 m²", initial: "S/ 7,500", status: "disponible",
+                dimensions: [{ label: "Frente Norte", value: "20.99 m" }, { label: "Lado Izquierdo", value: "11.16 m" }, { label: "Diagonal", value: "18.56 m" }],
+                highlight: "Lote triangular de ingreso con excelente exposición comercial y tarifa preferencial de lanzamiento.",
+                points: "22,62 116,61 46,108", labelPos: { x: 58, y: 79 }
+            },
+            {
+                id: "A-1", blockKey: "A", code: "Lote 01", shortLabel: "1", block: "Manzana A", area: "305.46 m²", initial: "S/ 7,500", status: "disponible",
+                dimensions: [{ label: "Frente Diagonal", value: "16.66 m + 1.60 m" }, { label: "Lado Este", value: "34.04 m" }, { label: "Lado Oeste", value: "28.81 m" }, { label: "Vértice Sur", value: "1.95 m" }],
+                highlight: "El lote más amplio de Altos del Prado (305.46 m²), ideal para residencia espaciosa o proyecto comercial.",
+                points: "68,166 133,118 140,118 140,271 131,271", labelPos: { x: 112, y: 202 }
+            },
+            {
+                id: "A-2", blockKey: "A", code: "Lote 02", shortLabel: "2", block: "Manzana A", area: "200.00 m²", initial: "S/ 7,500", status: "disponible",
+                dimensions: [{ label: "Frente", value: "10.00 m" }, { label: "Fondo", value: "10.00 m" }, { label: "Izquierda", value: "20.00 m" }, { label: "Derecha", value: "20.00 m" }],
+                highlight: "Lote estándar de 200 m² (10 x 20 m): el doble del estándar local para vivienda amplia, cochera y patio.",
+                points: "140,118 185,118 185,208 140,208", labelPos: { x: 162.5, y: 162 }
+            },
+            {
+                id: "A-3", blockKey: "A", code: "Lote 03", shortLabel: "3", block: "Manzana A", area: "200.00 m²", initial: "S/ 7,500", status: "reservado",
+                dimensions: [{ label: "Frente", value: "10.00 m" }, { label: "Fondo", value: "10.00 m" }, { label: "Izquierda", value: "20.00 m" }, { label: "Derecha", value: "20.00 m" }],
+                highlight: "Lote en esquina de 200 m² con doble fachada, agua, luz y drenaje pluvial.",
+                points: "185,118 230,118 230,208 185,208", labelPos: { x: 207.5, y: 162 }
+            },
+            {
+                id: "A-4", blockKey: "A", code: "Lote 04", shortLabel: "4", block: "Manzana A", area: "276.02 m²", initial: "S/ 7,500", status: "disponible",
+                dimensions: [{ label: "Norte", value: "20.00 m" }, { label: "Sur", value: "20.00 m" }, { label: "Izquierda", value: "14.04 m" }, { label: "Derecha", value: "13.57 m" }],
+                highlight: "Lote especial de 276.02 m² con amplio frente de 20 metros lineales.",
+                points: "140,208 230,208 230,269 140,271", labelPos: { x: 185, y: 240 }
+            },
+
+            // --- MANZANA B (6 Lotes) ---
+            {
+                id: "B-1", blockKey: "B", code: "Lote 01", shortLabel: "1", block: "Manzana B", area: "200.00 m²", initial: "S/ 7,500", status: "disponible",
+                dimensions: [{ label: "Frente", value: "10.00 m" }, { label: "Fondo", value: "10.00 m" }, { label: "Izquierda", value: "20.00 m" }, { label: "Derecha", value: "20.00 m" }],
+                highlight: "Lote en esquina de 200 m² (10 x 20 m) con Título de Propiedad y drenaje pluvial.",
+                points: "270,116 315,116 315,206 270,206", labelPos: { x: 292.5, y: 160 }
+            },
+            {
+                id: "B-2", blockKey: "B", code: "Lote 02", shortLabel: "2", block: "Manzana B", area: "200.00 m²", initial: "S/ 7,500", status: "disponible",
+                dimensions: [{ label: "Frente", value: "10.00 m" }, { label: "Fondo", value: "10.00 m" }, { label: "Izquierda", value: "20.00 m" }, { label: "Derecha", value: "20.00 m" }],
+                highlight: "Lote estándar de 200 m² con financiamiento directo a 24 meses sin intereses.",
+                points: "315,116 360,116 360,206 315,206", labelPos: { x: 337.5, y: 160 }
+            },
+            {
+                id: "B-3", blockKey: "B", code: "Lote 03", shortLabel: "3", block: "Manzana B", area: "200.00 m²", initial: "S/ 7,500", status: "vendido",
+                dimensions: [{ label: "Frente", value: "10.00 m" }, { label: "Fondo", value: "10.00 m" }, { label: "Izquierda", value: "20.00 m" }, { label: "Derecha", value: "20.00 m" }],
+                highlight: "Ubicación céntrica dentro de la Manzana B.",
+                points: "360,116 405,116 405,206 360,206", labelPos: { x: 382.5, y: 160 }
+            },
+            {
+                id: "B-4", blockKey: "B", code: "Lote 04", shortLabel: "4", block: "Manzana B", area: "200.00 m²", initial: "S/ 7,500", status: "disponible",
+                dimensions: [{ label: "Frente", value: "10.00 m" }, { label: "Fondo", value: "10.00 m" }, { label: "Izquierda", value: "20.00 m" }, { label: "Derecha", value: "20.00 m" }],
+                highlight: "Lote esquinero de 200 m² frente a vía transversal.",
+                points: "405,116 450,116 450,206 405,206", labelPos: { x: 427.5, y: 160 }
+            },
+            {
+                id: "B-6", blockKey: "B", code: "Lote 06", shortLabel: "6", block: "Manzana B", area: "262.87 m²", initial: "S/ 7,500", status: "disponible",
+                dimensions: [{ label: "Norte", value: "20.00 m" }, { label: "Sur", value: "20.01 m" }, { label: "Izquierda", value: "13.38 m" }, { label: "Derecha", value: "12.91 m" }],
+                highlight: "Lote especial de 262.87 m² en esquina con frente amplio de 20 metros.",
+                points: "270,206 360,206 360,264 270,266", labelPos: { x: 315, y: 236 }
+            },
+            {
+                id: "B-5", blockKey: "B", code: "Lote 05", shortLabel: "5", block: "Manzana B", area: "253.45 m²", initial: "S/ 7,500", status: "disponible",
+                dimensions: [{ label: "Norte", value: "20.00 m" }, { label: "Sur", value: "20.01 m" }, { label: "Izquierda", value: "12.91 m" }, { label: "Derecha", value: "12.44 m" }],
+                highlight: "Lote especial de 253.45 m² con excelente proporción para casa amplia y cochera doble.",
+                points: "360,206 450,206 450,262 360,264", labelPos: { x: 405, y: 235 }
+            },
+
+            // --- MANZANA C (6 Lotes) ---
+            {
+                id: "C-1", blockKey: "C", code: "Lote 01", shortLabel: "1", block: "Manzana C", area: "200.00 m²", initial: "S/ 7,500", status: "disponible",
+                dimensions: [{ label: "Frente", value: "10.00 m" }, { label: "Fondo", value: "10.00 m" }, { label: "Izquierda", value: "20.00 m" }, { label: "Derecha", value: "20.00 m" }],
+                highlight: "Lote en esquina en el corazón del proyecto (10 x 20 m).",
+                points: "490,114 535,114 535,204 490,204", labelPos: { x: 512.5, y: 158 }
+            },
+            {
+                id: "C-2", blockKey: "C", code: "Lote 02", shortLabel: "2", block: "Manzana C", area: "200.00 m²", initial: "S/ 7,500", status: "disponible",
+                dimensions: [{ label: "Frente", value: "10.00 m" }, { label: "Fondo", value: "10.00 m" }, { label: "Izquierda", value: "20.00 m" }, { label: "Derecha", value: "20.00 m" }],
+                highlight: "Lote estándar de 200 m² listo para visita en campo y elección inmediata.",
+                points: "535,114 580,114 580,204 535,204", labelPos: { x: 557.5, y: 158 }
+            },
+            {
+                id: "C-3", blockKey: "C", code: "Lote 03", shortLabel: "3", block: "Manzana C", area: "200.00 m²", initial: "S/ 7,500", status: "reservado",
+                dimensions: [{ label: "Frente", value: "10.00 m" }, { label: "Fondo", value: "10.00 m" }, { label: "Izquierda", value: "20.00 m" }, { label: "Derecha", value: "20.00 m" }],
+                highlight: "Geometría regular 10 x 20 m con agua, luz y canales pluviales.",
+                points: "580,114 625,114 625,204 580,204", labelPos: { x: 602.5, y: 158 }
+            },
+            {
+                id: "C-4", blockKey: "C", code: "Lote 04", shortLabel: "4", block: "Manzana C", area: "200.00 m²", initial: "S/ 7,500", status: "disponible",
+                dimensions: [{ label: "Frente", value: "10.00 m" }, { label: "Fondo", value: "10.00 m" }, { label: "Izquierda", value: "20.00 m" }, { label: "Derecha", value: "20.00 m" }],
+                highlight: "Lote en esquina de 200 m² con doble frente.",
+                points: "625,114 670,114 670,204 625,204", labelPos: { x: 647.5, y: 158 }
+            },
+            {
+                id: "C-6", blockKey: "C", code: "Lote 06", shortLabel: "6", block: "Manzana C", area: "240.25 m²", initial: "S/ 7,500", status: "disponible",
+                dimensions: [{ label: "Norte", value: "20.00 m" }, { label: "Sur", value: "20.00 m" }, { label: "Izquierda", value: "12.25 m" }, { label: "Derecha", value: "11.78 m" }],
+                highlight: "Lote especial de 240.25 m² con frente de 20 metros.",
+                points: "490,204 580,204 580,257 490,259", labelPos: { x: 535, y: 232 }
+            },
+            {
+                id: "C-5", blockKey: "C", code: "Lote 05", shortLabel: "5", block: "Manzana C", area: "230.84 m²", initial: "S/ 7,500", status: "disponible",
+                dimensions: [{ label: "Norte", value: "20.00 m" }, { label: "Sur", value: "20.01 m" }, { label: "Izquierda", value: "11.78 m" }, { label: "Derecha", value: "11.31 m" }],
+                highlight: "Lote especial de 230.84 m² ideal para vivienda con amplio jardín.",
+                points: "580,204 670,204 670,255 580,257", labelPos: { x: 625, y: 231 }
+            },
+
+            // --- MANZANA D (6 Lotes) ---
+            {
+                id: "D-1", blockKey: "D", code: "Lote 01", shortLabel: "1", block: "Manzana D", area: "200.00 m²", initial: "S/ 7,500", status: "disponible",
+                dimensions: [{ label: "Frente", value: "10.00 m" }, { label: "Fondo", value: "10.00 m" }, { label: "Izquierda", value: "20.00 m" }, { label: "Derecha", value: "20.00 m" }],
+                highlight: "Lote esquinero de 200 m² (10 x 20 m) con tarifa preferencial de lanzamiento.",
+                points: "710,112 755,112 755,202 710,202", labelPos: { x: 732.5, y: 156 }
+            },
+            {
+                id: "D-2", blockKey: "D", code: "Lote 02", shortLabel: "2", block: "Manzana D", area: "200.00 m²", initial: "S/ 7,500", status: "vendido",
+                dimensions: [{ label: "Frente", value: "10.00 m" }, { label: "Fondo", value: "10.00 m" }, { label: "Izquierda", value: "20.00 m" }, { label: "Derecha", value: "20.00 m" }],
+                highlight: "Ubicación regular dentro de la Manzana D.",
+                points: "755,112 800,112 800,202 755,202", labelPos: { x: 777.5, y: 156 }
+            },
+            {
+                id: "D-3", blockKey: "D", code: "Lote 03", shortLabel: "3", block: "Manzana D", area: "200.00 m²", initial: "S/ 7,500", status: "disponible",
+                dimensions: [{ label: "Frente", value: "10.00 m" }, { label: "Fondo", value: "10.00 m" }, { label: "Izquierda", value: "20.00 m" }, { label: "Derecha", value: "20.00 m" }],
+                highlight: "Lote estándar de 200 m² en zona urbana consolidada junto a Piamonte.",
+                points: "800,112 845,112 845,202 800,202", labelPos: { x: 822.5, y: 156 }
+            },
+            {
+                id: "D-4", blockKey: "D", code: "Lote 04", shortLabel: "4", block: "Manzana D", area: "200.00 m²", initial: "S/ 7,500", status: "disponible",
+                dimensions: [{ label: "Frente", value: "10.00 m" }, { label: "Fondo", value: "10.00 m" }, { label: "Izquierda", value: "20.00 m" }, { label: "Derecha", value: "20.00 m" }],
+                highlight: "Lote en esquina de 200 m² con acceso a dos calles.",
+                points: "845,112 890,112 890,202 845,202", labelPos: { x: 867.5, y: 156 }
+            },
+            {
+                id: "D-6", blockKey: "D", code: "Lote 06", shortLabel: "6", block: "Manzana D", area: "217.65 m²", initial: "S/ 7,500", status: "disponible",
+                dimensions: [{ label: "Norte", value: "20.00 m" }, { label: "Sur", value: "20.01 m" }, { label: "Izquierda", value: "11.12 m" }, { label: "Derecha", value: "10.65 m" }],
+                highlight: "Lote especial de 217.65 m² con frente de 20 metros lineales.",
+                points: "710,202 800,202 800,250 710,252", labelPos: { x: 755, y: 227 }
+            },
+            {
+                id: "D-5", blockKey: "D", code: "Lote 05", shortLabel: "5", block: "Manzana D", area: "208.23 m²", initial: "S/ 7,500", status: "reservado",
+                dimensions: [{ label: "Norte", value: "20.00 m" }, { label: "Sur", value: "20.01 m" }, { label: "Izquierda", value: "10.65 m" }, { label: "Derecha", value: "10.18 m" }],
+                highlight: "Lote de 208.23 m² en esquina con frente de 20 metros.",
+                points: "800,202 890,202 890,248 800,250", labelPos: { x: 845, y: 226 }
+            },
+
+            // --- MANZANA E (4 Lotes) ---
+            {
+                id: "E-1", blockKey: "E", code: "Lote 01", shortLabel: "1", block: "Manzana E", area: "200.00 m²", initial: "S/ 7,500", status: "disponible",
+                dimensions: [{ label: "Frente", value: "10.00 m" }, { label: "Fondo", value: "10.00 m" }, { label: "Izquierda", value: "20.00 m" }, { label: "Derecha", value: "20.00 m" }],
+                highlight: "Lote estándar de 200 m² (10 x 20 m) en esquina.",
+                points: "930,110 975,110 975,200 930,200", labelPos: { x: 952.5, y: 154 }
+            },
+            {
+                id: "E-2", blockKey: "E", code: "Lote 02", shortLabel: "2", block: "Manzana E", area: "200.00 m²", initial: "S/ 7,500", status: "disponible",
+                dimensions: [{ label: "Frente", value: "10.00 m" }, { label: "Fondo", value: "10.00 m" }, { label: "Izquierda", value: "20.00 m" }, { label: "Derecha", value: "20.00 m" }],
+                highlight: "Lote regular de 200 m² con Título de Propiedad y servicios básicos.",
+                points: "975,110 1020,110 1020,200 975,200", labelPos: { x: 997.5, y: 154 }
+            },
+            {
+                id: "E-3", blockKey: "E", code: "Lote 03", shortLabel: "3", block: "Manzana E", area: "218.23 m²", initial: "S/ 7,500", status: "disponible",
+                dimensions: [{ label: "Frente Norte", value: "9.67 m" }, { label: "Lado Izquierdo", value: "29.52 m" }, { label: "Lado Este", value: "12.58 m + 7.01 m" }, { label: "Diagonal SE / Sur", value: "11.31 m / 2.44 m" }],
+                highlight: "Lote especial de remate de 218.23 m² con gran profundidad y privacidad.",
+                points: "1020,110 1064,110 1059,166 1056,198 1031,243 1020,243", labelPos: { x: 1039, y: 168 }
+            },
+            {
+                id: "E-4", blockKey: "E", code: "Lote 04", shortLabel: "4", block: "Manzana E", area: "195.04 m²", initial: "S/ 7,500", status: "disponible",
+                dimensions: [{ label: "Norte", value: "20.00 m" }, { label: "Sur", value: "20.01 m" }, { label: "Izquierda", value: "9.99 m" }, { label: "Derecha", value: "9.52 m" }],
+                highlight: "Lote con frente de 20 metros lineales y tarifa preferencial de lanzamiento.",
+                points: "930,200 1020,200 1020,243 930,245", labelPos: { x: 975, y: 223 }
+            }
+        ];
+
+        const blockLabels = [
+            { x: 185, y: 98, text: "MANZANA A" },
+            { x: 360, y: 98, text: "MANZANA B" },
+            { x: 580, y: 96, text: "MANZANA C" },
+            { x: 800, y: 94, text: "MANZANA D" },
+            { x: 997, y: 92, text: "MANZANA E" }
+        ];
+
+        let currentBlockKey = 'ALL';
+        let currentSelectedLot = allLots[1]; // Manzana A - Lote 01 (305.46 m²)
+
+        function getStatusStyle(status) {
+            if (status === 'disponible') return { fill: '#DCECE3', stroke: '#5D9B7A', badgeBg: 'bg-[#DCECE3]', badgeText: 'text-[#1F5138]', label: 'Disponible' };
+            if (status === 'reservado') return { fill: '#F4EBD6', stroke: '#B59449', badgeBg: 'bg-[#F4EBD6]', badgeText: 'text-[#7A5E21]', label: 'Reservado' };
+            return { fill: '#E5E7EB', stroke: '#9CA3AF', badgeBg: 'bg-neutral-200', badgeText: 'text-neutral-600', label: 'Vendido' };
+        }
+
+        function renderLotMap() {
+            const viewInfo = blockViews[currentBlockKey];
+            const svg = document.getElementById('lot-map-svg');
+            svg.setAttribute('viewBox', viewInfo.viewBox);
+            document.getElementById('map-block-title').textContent = viewInfo.title;
+
+            const filteredLots = currentBlockKey === 'ALL'
+                ? allLots
+                : allLots.filter(l => l.blockKey === currentBlockKey);
+
+            const availableCount = filteredLots.filter(l => l.status === 'disponible').length;
+            document.getElementById('available-count-badge').textContent = `${availableCount} de ${filteredLots.length} lotes disponibles`;
+
+            const quickSelect = document.getElementById('lot-quick-select');
+            quickSelect.innerHTML = filteredLots.map(lot =>
+                `<option value="${lot.id}" ${lot.id === currentSelectedLot.id ? 'selected' : ''}>${lot.block} — ${lot.code} (${lot.area})</option>`
+            ).join('');
+
+            let svgContent = `
+                <defs>
+                    <pattern id="cadGrid" width="22" height="22" patternUnits="userSpaceOnUse">
+                        <path d="M 22 0 L 0 0 0 22" fill="none" stroke="#F4F4F2" stroke-width="0.9"/>
+                    </pattern>
+                </defs>
+                <rect x="0" y="0" width="1120" height="330" fill="url(#cadGrid)" />
+
+                <!-- Perímetro rojo oficial (eje superior, colindancias laterales e inferior) -->
+                <line x1="22" y1="62" x2="1105" y2="50" stroke="#C53030" stroke-width="1.4" stroke-dasharray="60 6 2 6" />
+                <line x1="46" y1="108" x2="68" y2="166" stroke="#C53030" stroke-width="1.3" />
+                <line x1="131" y1="271" x2="1031" y2="243" stroke="#C53030" stroke-width="1.2" opacity="0.7" />
+                <polyline points="1064,110 1068,86 1105,88" fill="none" stroke="#C53030" stroke-width="1.3" />
+
+                <!-- Etiqueta de vía principal -->
+                <text x="580" y="76" text-anchor="middle" fill="#A3A3A3" font-size="8" font-weight="500" letter-spacing="3">VÍA DE ACCESO PRINCIPAL · CARRETERA AL PRADO</text>
+            `;
+
+            // Títulos discretos de cada Manzana
+            blockLabels.forEach(bl => {
+                svgContent += `<text x="${bl.x}" y="${bl.y}" text-anchor="middle" fill="#737373" font-size="8.5" font-weight="600" letter-spacing="1.5" pointer-events="none">${bl.text}</text>`;
+            });
+
+            // Polígonos de los 27 lotes
+            allLots.forEach(lot => {
+                const st = getStatusStyle(lot.status);
+                const isSelected = lot.id === currentSelectedLot.id;
+                const isDimmed = currentBlockKey !== 'ALL' && lot.blockKey !== currentBlockKey;
+                const areaShort = lot.area.replace('.00', '');
+
+                svgContent += `
+                    <g onclick="selectLotById('${lot.id}')" style="opacity: ${isDimmed ? 0.25 : 1}; transition: opacity 0.25s ease;">
+                        <polygon
+                            points="${lot.points}"
+                            fill="${st.fill}"
+                            stroke="${st.stroke}"
+                            stroke-width="1.2"
+                            class="lot-polygon ${isSelected ? 'active-lot' : ''}"
+                        />
+                        <text x="${lot.labelPos.x}" y="${lot.labelPos.y - 2}" text-anchor="middle" fill="#121513" font-size="10.5" font-weight="700" pointer-events="none">${lot.shortLabel}</text>
+                        <text x="${lot.labelPos.x}" y="${lot.labelPos.y + 9}" text-anchor="middle" fill="#404040" font-size="7.2" font-weight="500" pointer-events="none">${areaShort}</text>
+                    </g>
+                `;
+            });
+
+            // Indicador de Norte discreto
+            svgContent += `
+                <g transform="translate(1082, 275)">
+                    <circle cx="0" cy="0" r="14" fill="#FFFFFF" stroke="#D4D4D4" stroke-width="1"/>
+                    <polygon points="0,-9 3.5,2 0,-0.5 -3.5,2" fill="#121513"/>
+                    <text x="0" y="10" text-anchor="middle" fill="#737373" font-size="7" font-weight="600">N</text>
+                </g>
+            `;
+
+            svg.innerHTML = svgContent;
+            updateLotDetailsPanel();
+        }
+
+        function updateLotDetailsPanel() {
+            const lot = currentSelectedLot;
+            const st = getStatusStyle(lot.status);
+
+            document.getElementById('detail-block').textContent = lot.block;
+            document.getElementById('detail-title').textContent = lot.code;
+            document.getElementById('detail-area').textContent = lot.area;
+            document.getElementById('detail-price').textContent = lot.initial;
+
+            const statusEl = document.getElementById('detail-status');
+            statusEl.textContent = st.label;
+            statusEl.className = `px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider ${st.badgeBg} ${st.badgeText}`;
+
+            document.getElementById('detail-dimensions').innerHTML = lot.dimensions.map(d => `
+                <div class="flex justify-between items-center py-1.5 border-b border-neutral-100">
+                    <span class="text-neutral-500">${d.label}</span>
+                    <span class="font-semibold text-obsidian">${d.value}</span>
+                </div>
+            `).join('');
+
+            document.getElementById('detail-highlight').textContent = lot.highlight;
+
+            const ctaBtn = document.getElementById('detail-cta-btn');
+            ctaBtn.textContent = lot.status === 'vendido' ? 'Consultar lotes similares' : `Consultar tarifa de ${lot.code}`;
+        }
+
+        function switchBlock(blockKey) {
+            currentBlockKey = blockKey;
+            if (blockKey !== 'ALL' && currentSelectedLot.blockKey !== blockKey) {
+                const firstInBlock = allLots.find(l => l.blockKey === blockKey);
+                if (firstInBlock) currentSelectedLot = firstInBlock;
+            }
+
+            document.querySelectorAll('.block-tab').forEach(btn => {
+                btn.className = "block-tab pb-3.5 text-xs font-medium uppercase tracking-[0.16em] text-neutral-400 hover:text-obsidian border-b-2 border-transparent whitespace-nowrap transition-colors";
+            });
+            document.getElementById(`tab-block-${blockKey}`).className = "block-tab pb-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-obsidian border-b-2 border-obsidian whitespace-nowrap transition-colors";
+
+            renderLotMap();
+        }
+
+        function selectLotById(lotId) {
+            const found = allLots.find(l => l.id === lotId);
+            if (found) {
+                currentSelectedLot = found;
+                renderLotMap();
+            }
+        }
+
+        function quoteSelectedLot() {
+            document.getElementById('lotInterest').value = `${currentSelectedLot.block} - ${currentSelectedLot.code} (${currentSelectedLot.area})`;
+            document.getElementById('cotizar').scrollIntoView({ behavior: 'smooth' });
+            setTimeout(() => document.getElementById('firstName').focus(), 550);
+        }
+
+        // -----------------------------------------------------------
+        // 3. UBICACIÓN POR CATEGORÍAS (PUERTO MALDONADO REAL)
+        // -----------------------------------------------------------
+        const locationData = {
+            comercio: [
+                { name: "Mercado Tres de Mayo (eje comercial céntrico)", time: "Conexión directa" },
+                { name: "Shinga Market", time: "Cercanía directa" },
+                { name: "Pacífico", time: "Cercanía directa" }
+            ],
+            salud: [
+                { name: "EsSalud Puerto Maldonado", time: "Cercanía directa" },
+                { name: "Urbanización / Asociación Piamonte", time: "Colindancia directa" },
+                { name: "Campo Deportivo 9 de Marzo", time: "Eje vial directo" }
+            ],
+            conectividad: [
+                { name: "Carretera al Prado", time: "Salida directa" },
+                { name: "Terminal Terrestre", time: "10 – 12 min" },
+                { name: "Centro / Jr. Atahualpa (~7.6 km)", time: "12 – 15 min" },
+                { name: "Plaza Mayor de Puerto Maldonado", time: "15 min" }
+            ]
+        };
+
+        function showLocationCategory(category) {
+            document.querySelectorAll('.loc-tab').forEach(btn => {
+                btn.className = "loc-tab pb-2.5 text-[11px] font-medium uppercase tracking-[0.15em] text-neutral-400 hover:text-obsidian border-b-2 border-transparent transition-colors";
+            });
+            document.getElementById(`loc-btn-${category}`).className = "loc-tab pb-2.5 text-[11px] font-semibold uppercase tracking-[0.15em] text-obsidian border-b-2 border-obsidian transition-colors";
+
+            document.getElementById('location-points-list').innerHTML = locationData[category].map(item => `
+                <li class="flex items-center justify-between py-3.5 text-sm">
+                    <span class="text-obsidian font-normal">${item.name}</span>
+                    <span class="text-xs font-medium text-neutral-500">${item.time}</span>
+                </li>
+            `).join('');
+        }
+
+        // -----------------------------------------------------------
+        // 4. FORMULARIO Y MODALES
+        // -----------------------------------------------------------
+        function handleQuoteSubmit(event) {
+            event.preventDefault();
+            const name = document.getElementById('firstName').value.trim();
+            const lot = document.getElementById('lotInterest').value.trim();
+
+            openModal(
+                "Solicitud enviada",
+                `<p>Gracias <strong>${name}</strong>. Recibimos tu consulta sobre <strong>Altos del Prado — ${lot}</strong>.</p>
+                 <p>Un asesor de <strong>Selva Terra SAC</strong> se pondrá en contacto contigo a la brevedad para compartirte la tarifa preferencial de lanzamiento y coordinar tu visita al terreno.</p>`
+            );
+            event.target.reset();
+            document.getElementById('lotInterest').value = `${currentSelectedLot.block} - ${currentSelectedLot.code} (${currentSelectedLot.area})`;
+        }
+
+        function prefillWhatsAppIntent() {
+            const comments = document.getElementById('comments');
+            if (!comments.value) {
+                comments.value = "Hola, quiero pedir el plano de lotes disponibles y agendar una visita a Altos del Prado.";
+            }
+        }
+
+        function openModal(title, htmlBody) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-body').innerHTML = htmlBody;
+            const modal = document.getElementById('custom-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('custom-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function openBrochureModal() {
+            openModal(
+                "Plano de Lotes Disponibles",
+                `<p>Solicita el plano oficial de <strong>Altos del Prado</strong> con la disponibilidad actualizada, tarifa preferencial de lanzamiento y condiciones de financiamiento directo (inicial S/ 7,500 y hasta 24 meses sin intereses).</p>
+                 <p>Déjanos tus datos en la sección <strong>Agenda tu Visita</strong> para enviártelo de inmediato.</p>`
+            );
+        }
+
+        function openPrivacyModal() {
+            openModal(
+                "Política de Privacidad",
+                `<p>Conforme a la Ley N° 29733, <strong>Selva Terra SAC</strong> utilizará tus datos únicamente para atender tu consulta sobre el proyecto Altos del Prado, enviarte el plano de lotes disponibles y coordinar visitas en campo.</p>`
+            );
+        }
+
+        function openLightbox(src, caption) {
+            document.getElementById('lightbox-img').src = src;
+            document.getElementById('lightbox-caption').textContent = caption;
+            const lb = document.getElementById('lightbox-modal');
+            lb.classList.remove('hidden');
+            lb.classList.add('flex');
+        }
+
+        function closeLightbox() {
+            const lb = document.getElementById('lightbox-modal');
+            lb.classList.add('hidden');
+            lb.classList.remove('flex');
+        }
+
+        // -----------------------------------------------------------
+        // 5. INICIALIZACIÓN
+        // -----------------------------------------------------------
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            setPanoramaScene(0);
+            initPanoramaControls();
+            renderLotMap();
+            showLocationCategory('comercio');
+
+            const menuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            menuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+            document.querySelectorAll('.mobile-link').forEach(link => {
+                link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+            });
+        });
+    </script>
+</body>
+</html>
